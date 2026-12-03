@@ -7,11 +7,13 @@ from systutor.api.v1.core.permissions import router as permissions_router
 from systutor.api.v1.core.plugins import router as plugins_router
 from systutor.api.v1.core.roles import router as roles_router
 from systutor.api.v1.core.signatures import router as signatures_router
+from systutor.api.v1.core.tenants import router as tenants_router
 from systutor.api.v1.core.users import router as users_router
 
 router = APIRouter(tags=["core"])
 router.include_router(legacy_router)
 router.include_router(users_router)
+router.include_router(tenants_router)
 router.include_router(roles_router)
 router.include_router(branches_router)
 router.include_router(permissions_router)

@@ -93,6 +93,41 @@ class CorePermissionRead(BaseModel):
     created_at: datetime
 
 
+class TenantInitialUserRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=8)
+
+
+class CoreTenantCreateRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    slug: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=100)
+    domain: str | None = Field(default=None, max_length=255)
+    site_suffix: str | None = Field(default=None, max_length=100)
+    initial_user: TenantInitialUserRequest | None = None
+
+
+class CoreTenantRead(BaseModel):
+    id: str
+    name: str
+    slug: str
+    domain: str | None
+    site_suffix: str | None
+    active: bool
+    user_count: int
+    role_count: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class TenantRoleAssignmentRequest(BaseModel):
+    role_ids: list[str]
+
+
+class TenantRolePermissionsRequest(BaseModel):
+    permission_names: list[str]
+
+
 class CorePluginMigrateRequest(BaseModel):
     target_revision: str | None = None
 

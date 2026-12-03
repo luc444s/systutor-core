@@ -264,3 +264,11 @@ breaking for host applications and must be versioned as dependencies.
 ## License
 
 MIT. See `LICENSE`.
+### Platform tenant administration
+
+Users with `core.platform.admin` can list and create organizations through
+`/api/v1/core/tenants`, enable or disable them, and manage tenant users, role
+assignments, and role permissions through the nested `/users` and `/roles`
+resources. Tenant creation atomically provisions the `MAIN` branch and the
+`tenant_admin` role. Cross-tenant access is not available through the ordinary
+tenant-scoped core APIs.

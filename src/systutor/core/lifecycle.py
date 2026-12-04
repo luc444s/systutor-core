@@ -127,10 +127,18 @@ async def lifespan(app: FastAPI):
 
 def _mount_plugin_routes(app: FastAPI, plugin_runtime: PluginRuntime, api_prefix: str) -> None:
     plugin_prefix = f"{api_prefix}/plugins/"
+    absolute_paths = {
+        getattr(route, "path", None)
+        for result in plugin_runtime.list_results()
+        if result.registration is not None
+        for router in result.registration.absolute_routers
+        for route in cast(APIRouter, router).routes
+    }
     app.router.routes = [
         route
         for route in app.router.routes
         if not getattr(route, "path", "").startswith(plugin_prefix)
+        and getattr(route, "path", None) not in absolute_paths
     ]
 
     for result in plugin_runtime.list_results():
@@ -141,6 +149,11 @@ def _mount_plugin_routes(app: FastAPI, plugin_runtime: PluginRuntime, api_prefix
             app.include_router(
                 cast(APIRouter, router),
                 prefix=f"{api_prefix}/plugins/{result.plugin_id}",
+                dependencies=[Depends(_require_enabled_plugin(result.plugin_id))],
+            )
+        for router in result.registration.absolute_routers:
+            app.include_router(
+                cast(APIRouter, router),
                 dependencies=[Depends(_require_enabled_plugin(result.plugin_id))],
             )
 

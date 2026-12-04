@@ -15,6 +15,7 @@ LifecycleHook = Callable[[], None]
 class PluginRegistration:
     plugin_id: str
     routers: list[object] = field(default_factory=list)
+    absolute_routers: list[object] = field(default_factory=list)
     permissions: list[str] = field(default_factory=list)
     events: list[str] = field(default_factory=list)
     event_handlers: dict[str, list[EventHandler]] = field(default_factory=dict)
@@ -46,8 +47,10 @@ class PluginContext:
         self.task_dispatcher = task_dispatcher
         self.plugin_metadata = plugin_metadata or manifest.model_dump()
 
-    def register_router(self, router: object) -> None:
-        self.registration.routers.append(router)
+    def register_router(self, router: object, *, absolute: bool = False) -> None:
+        """Register a namespaced router, or opt in to its declared path."""
+        target = self.registration.absolute_routers if absolute else self.registration.routers
+        target.append(router)
 
     def register_permissions(self, permissions: list[str]) -> None:
         self.registration.permissions.extend(permissions)

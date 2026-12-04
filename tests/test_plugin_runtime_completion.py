@@ -460,6 +460,22 @@ def test_plugin_context_publish_event_validates_namespace_and_preserves_scope(
         context.publish_event("core.user.created", {})
 
 
+def test_plugin_context_keeps_absolute_routers_separate() -> None:
+    manifest = PluginManifestContract(
+        id="billing", name="Billing", version="0.1.0", api_version="1",
+        requires=[], backend_entrypoint="backend.plugin:register",
+        frontend_entrypoint="frontend/register.ts", permissions=["billing.invoice.read"], events=[],
+        description="Billing test plugin",
+    )
+    context = PluginContext(manifest)
+    namespaced = object()
+    absolute = object()
+    context.register_router(namespaced)
+    context.register_router(absolute, absolute=True)
+    assert context.registration.routers == [namespaced]
+    assert context.registration.absolute_routers == [absolute]
+
+
 def test_task_dispatcher_is_mockable_and_fails_explicitly(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

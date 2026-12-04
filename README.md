@@ -1,5 +1,10 @@
 # systutor-core
 
+Plugin routers use the plugin namespace by default. Established external URL
+contracts may opt in to their declared path with
+`context.register_router(router, absolute=True)`; runtime enabled-state
+protection still applies.
+
 Kernel for SYSTUTOR: an infrastructure framework for multi-tenant
 applications whose business logic lives in pluggable modules. Distributed
 under the MIT license.
@@ -214,6 +219,21 @@ def register(context: PluginContext) -> None:
 
 Permissions must be namespaced by plugin id. Migrations live in
 `migrations/` and are applied in order when the plugin is enabled.
+
+## Realtime events
+
+The kernel exposes tenant-scoped push notifications without extra brokers:
+
+- `systutor.kernel.realtime.publish(db, tenant_id=..., topic=..., event=..., payload=...)`
+  queues a PostgreSQL `NOTIFY` inside the caller's transaction, so subscribers
+  only see committed changes.
+- `GET /api/v1/core/realtime/events?topic=...` is an authenticated SSE stream
+  backed by `asyncpg` `LISTEN`. It filters by tenant and topic and sends
+  heartbeats.
+- The shell client provides `subscribeSystutorEvents({ topic, onEvent, onOpen })`,
+  which reconnects automatically and works with the bearer token.
+
+Hosts should publish after the business mutation and before committing:
 
 ## Reference application
 
